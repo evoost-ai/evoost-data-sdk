@@ -7,6 +7,11 @@ from curated files (including its lockfile), not from the private portal's git h
 OpenAPI JSON and generated types are public contracts; no catalogue or portal implementation is copied.
 The standalone workflows assume this directory is the repository root.
 
+The public repository and its `v1.0.0` downloadable distribution are now available.
+The release tarballs are the exact CI outputs verified on Node 22, 24 and 26.
+`main` requires all three runtime checks and disallows force-pushes/deletion.
+This is a GitHub distribution, not npm registry publication.
+
 At preparation time `npm whoami` reports `ENEEDAUTH`; both desired package names returned 404.
 Neither establishes permission to publish under `@evoost-ai`. Publication is an external prerequisite,
 not a completed release. Obtain organization package-creation permission and authenticated npm access.
@@ -36,6 +41,13 @@ not a completed release. Obtain organization package-creation permission and aut
    Verify the repository URL in both package manifests matches this public repository for provenance.
    Only after first publication and trusted-publisher setup, set repository Actions variable
    `NPM_RELEASE_ENABLED=true`. Until then the publish job is deliberately disabled.
+   On 2026-12-23 the repository-level permission request returned HTTP 409:
+   the organization does not allow Actions to create or approve pull requests.
+   An organization owner must approve that policy change, or provide a narrowly
+   scoped, approved GitHub App integration for the version/synchronization PRs.
+   Do not weaken the organization policy or reuse a personal token as a workaround.
+   The normal build/test checks are active; automatic PR creation remains an
+   external prerequisite and will fail explicitly if a synchronization needs one.
 6. Verify installation **from the registry**, not a workspace: in a fresh consumer project install
    both packages, run `evoost-data --version`, `evoost-data countries`, and import the SDK.
    Update the package/public-site “first release pending” wording only after this succeeds.
