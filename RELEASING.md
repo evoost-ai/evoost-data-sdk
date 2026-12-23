@@ -66,11 +66,22 @@ Prepare a maintainer-owned version PR with `npm run version-packages`. This comm
 automatically applies Changesets' semantic versions and updates the lockfile.
 Review changelogs, versions and dependency ranges, run `npm run check`, and merge
 only after required CI passes. A merge to `main` (or manual dispatch on `main`)
-runs `npm run release`: the full gate followed by `changeset publish`, using OIDC
-and `NPM_CONFIG_PROVENANCE=true`. Already published versions are not republished.
+runs `npm run release`: the full gate followed by `npm --ignore-scripts exec -- changeset publish`,
+using OIDC and `NPM_CONFIG_PROVENANCE=true`. Script suppression applies only to
+publication, after the ordered build and all checks. Changesets publishes concurrently:
+rerunning the SDK's `prepack` would remove its compiled types while the CLI compiles.
+Publish the already-verified build instead; standalone `npm pack` still runs `prepack`.
+The packed-install test also packs both verified builds concurrently without lifecycle scripts.
+Already published versions are not republished.
 The workflow pushes the resulting package tags; it never creates or approves a PR.
 Missing authorization fails publication visibly. Leave `NPM_RELEASE_ENABLED`
 unset until both npm trusted-publisher configurations have been verified.
+
+If a release partially succeeds, fix the failure and rerun the workflow on `main`;
+Changesets skips versions already on npm. Check the registry provenance for each
+package independently. A failed job may have created a local package tag without
+pushing it: recover a missing tag only from the exact commit recorded in that
+package's provenance, never from a later recovery commit.
 
 `ci.yml` checks generation, build, typed consumer examples, unit/integration/contract tests and a
 real local tarball installation on Node 22/24/26. `test-pack.mjs` leaves validated tarballs but removes

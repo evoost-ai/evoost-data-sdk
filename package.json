@@ -16,7 +16,7 @@
     "check": "npm run generate:check && npm run build && npm run typecheck && npm test && npm run test:pack",
     "changeset": "changeset",
     "version-packages": "changeset version && npm install --package-lock-only",
-    "release": "npm run check && changeset publish",
+    "release": "npm run check && npm --ignore-scripts exec -- changeset publish",
     "sync:api": "node scripts/sync-api.mjs"
   },
   "devDependencies": {
