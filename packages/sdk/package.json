@@ -1,0 +1,20 @@
+{
+  "name": "@evoost-ai/data-sdk",
+  "version": "1.0.0",
+  "description": "Official typed, anonymous-access client for the public eVoost Data REST API.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js", "default": "./dist/index.js" } },
+  "files": ["dist", "README.md", "LICENSE"],
+  "engines": { "node": ">=22.18.0" },
+  "license": "MIT",
+  "author": "Iñaki Fuentes <ifuentes@evoost.ai>",
+  "homepage": "https://data.evoost.ai/en/developers/sdk",
+  "repository": { "type": "git", "url": "https://github.com/evoost-ai/evoost-data-sdk.git", "directory": "packages/sdk" },
+  "bugs": { "url": "https://github.com/evoost-ai/evoost-data-sdk/issues" },
+  "keywords": ["evoost", "housing", "open-data", "typescript", "sdk"],
+  "publishConfig": { "access": "public" },
+  "scripts": { "build": "node -e \"require('node:fs').rmSync('dist', {recursive:true, force:true})\" && tsc -p tsconfig.json", "prepack": "npm run build" }
+}

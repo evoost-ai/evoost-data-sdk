@@ -1,0 +1,5 @@
+node_modules/
+packages/*/dist/
+artifacts/
+.pack-test/
+.sync-openapi.json
