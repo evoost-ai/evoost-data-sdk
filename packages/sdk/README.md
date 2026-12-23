@@ -4,9 +4,10 @@ Official TypeScript client for [eVoost Data](https://data.evoost.ai/en/developer
 Read-only public housing evidence, anonymously: no API key, account or configuration.
 MIT applies to this code; each dataset retains its source's terms and attribution.
 
-**Release status:** prepared for first publication, not yet advertised as available on npm.
-Build/install the validated tarball from the [source repository](https://github.com/evoost-ai/evoost-data-sdk).
-After publication: `npm install @evoost-ai/data-sdk`.
+Install from [npm](https://www.npmjs.com/package/@evoost-ai/data-sdk):
+`npm install @evoost-ai/data-sdk`.
+Source and verified release archives are in the
+[official repository](https://github.com/evoost-ai/evoost-data-sdk).
 
 ```ts
 import { EvoostDataClient, EvoostDataError } from '@evoost-ai/data-sdk';

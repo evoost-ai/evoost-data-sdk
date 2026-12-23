@@ -4,8 +4,7 @@ on:
     - cron: "17 6 * * *"
   workflow_dispatch:
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 jobs:
   synchronize:
     if: github.repository == 'evoost-ai/evoost-data-sdk'
@@ -19,16 +18,24 @@ jobs:
       - run: npm ci
       - run: npm run sync:api
       - run: npm run check
-      - uses: peter-evans/create-pull-request@v7
+      - name: Prepare a reviewable contract patch
+        id: patch
+        run: |
+          git add -- openapi/openapi.json packages/sdk/src/generated/ .changeset/
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git diff --cached --binary > public-api-contract.patch
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: steps.patch.outputs.changed == 'true'
         with:
-          branch: automation/public-api-contract
-          title: "chore: synchronize public API contract"
-          commit-message: "chore: synchronize public API contract"
-          body: |
-            Generated from the anonymous public OpenAPI endpoint only.
-            Review endpoint coverage, types and the conservative SemVer Changeset.
-            This PR does not auto-merge or publish packages.
-          add-paths: |
-            openapi/openapi.json
-            packages/sdk/src/generated/
-            .changeset/api-sync.md
+          name: public-api-contract
+          path: public-api-contract.patch
+          if-no-files-found: error
+      - name: Require maintainer review when the public contract changes
+        if: steps.patch.outputs.changed == 'true'
+        run: |
+          echo "::error::Public API drift detected. Download the verified public-api-contract patch, review the Changeset and open a maintainer PR. Organization policy forbids Actions-created PRs."
+          exit 1
