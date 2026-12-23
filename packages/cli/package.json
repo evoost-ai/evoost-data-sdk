@@ -1,18 +1,44 @@
 {
   "name": "@evoost-ai/data-cli",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Official noninteractive CLI for public eVoost Data; no account or API key.",
   "type": "module",
-  "bin": { "evoost-data": "./dist/bin.js" },
-  "files": ["dist", "README.md", "LICENSE"],
-  "engines": { "node": ">=22.18.0" },
+  "bin": {
+    "evoost-data": "./dist/bin.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "license": "MIT",
   "author": "Iñaki Fuentes <ifuentes@evoost.ai>",
   "homepage": "https://data.evoost.ai/en/developers/cli",
-  "repository": { "type": "git", "url": "https://github.com/evoost-ai/evoost-data-sdk.git", "directory": "packages/cli" },
-  "bugs": { "url": "https://github.com/evoost-ai/evoost-data-sdk/issues" },
-  "keywords": ["evoost", "housing", "open-data", "cli"],
-  "publishConfig": { "access": "public" },
-  "dependencies": { "@evoost-ai/data-sdk": "^1.0.0" },
-  "scripts": { "build": "node -e \"require('node:fs').rmSync('dist', {recursive:true, force:true})\" && tsc -p tsconfig.json", "prepack": "npm run build" }
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/evoost-ai/evoost-data-sdk.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/evoost-ai/evoost-data-sdk/issues"
+  },
+  "keywords": [
+    "evoost",
+    "housing",
+    "open-data",
+    "cli"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@evoost-ai/data-sdk": "^1.0.1"
+  },
+  "scripts": {
+    "build": "node -e \"require('node:fs').rmSync('dist', {recursive:true, force:true})\" && tsc -p tsconfig.json",
+    "prepack": "npm run build"
+  }
 }
