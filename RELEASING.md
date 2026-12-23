@@ -7,14 +7,15 @@ from curated files (including its lockfile), not from the private portal's git h
 OpenAPI JSON and generated types are public contracts; no catalogue or portal implementation is copied.
 The standalone workflows assume this directory is the repository root.
 
-The public repository and its `v1.0.0` downloadable distribution are now available.
+The public repository, its `v1.0.0` downloadable distribution and both npm packages are available.
 The release tarballs are the exact CI outputs verified on Node 22, 24 and 26.
 `main` requires all three runtime checks and disallows force-pushes/deletion.
-This is a GitHub distribution, not npm registry publication.
+An authorized organization owner published `@evoost-ai/data-sdk@1.0.0` and
+`@evoost-ai/data-cli@1.0.0` on 23 December 2026. Both were installed from the public
+registry in an empty consumer project without credentials; CLI country discovery
+and an SDK comparison of Madrid, Barcelona and Valencia passed.
 
-At preparation time `npm whoami` reports `ENEEDAUTH`; both desired package names returned 404.
-Neither establishes permission to publish under `@evoost-ai`. Publication is an external prerequisite,
-not a completed release. Obtain organization package-creation permission and authenticated npm access.
+The first-publication procedure below is retained as a runbook, not a pending task.
 
 1. Create the public repository, review its files and enable Actions. Protect `main`; require CI.
 2. Run `npm ci && npm run check` on Node >=22.18. The exact, installed-and-executed tarballs are
@@ -36,24 +37,22 @@ not a completed release. Obtain organization package-creation permission and aut
    organization `evoost-ai`, repository `evoost-data-sdk`, workflow `release.yml`,
    environment `npm`. These names must match exactly. Use npm >=11.5.1 on the hosted runner
    (Node 24 supplies a compatible npm). No `NPM_TOKEN` or long-lived npm credential is needed.
-5. Create GitHub environment `npm`, add release reviewers if desired, and allow Actions to create
-   PRs. The release job requests `contents: write`, `pull-requests: write` and `id-token: write`.
+5. GitHub environment `npm` is configured with a deployment branch policy allowing only `main`.
+   The release job requests only `contents: write` and `id-token: write`.
    Verify the repository URL in both package manifests matches this public repository for provenance.
    Only after first publication and trusted-publisher setup, set repository Actions variable
    `NPM_RELEASE_ENABLED=true`. Until then the publish job is deliberately disabled.
    On 2026-12-23 the repository-level permission request returned HTTP 409:
    the organization does not allow Actions to create or approve pull requests.
-   An organization owner must approve that policy change, or provide a narrowly
-   scoped, approved GitHub App integration for the version/synchronization PRs.
-   Do not weaken the organization policy or reuse a personal token as a workaround.
-   The normal build/test checks are active; automatic PR creation remains an
-   external prerequisite and will fail explicitly if a synchronization needs one.
+   That policy is deliberately unchanged. Maintainers create version PRs; the
+   release workflow only publishes reviewed versions. Contract synchronization
+   produces a verified patch for a maintainer instead of attempting to create a PR.
+   No personal token or GitHub App is required to work around the restriction.
 6. Verify installation **from the registry**, not a workspace: in a fresh consumer project install
    both packages, run `evoost-data --version`, `evoost-data countries`, and import the SDK.
    Update the package/public-site “first release pending” wording only after this succeeds.
 
-Version 1.0.0 is the initial intended version, not evidence it exists in the registry.
-Never republish an existing version. Changesets creates tags/releases for subsequent published versions.
+Never republish an existing version. Changesets creates tags for subsequent published versions.
 If the first SDK upload succeeds but the CLI upload fails, retry only the unpublished CLI version.
 
 ## Normal SemVer releases
@@ -63,11 +62,15 @@ minor (compatible API addition), major (breaking request/result or behavior chan
 are a fixed Changesets group and version together; CLI dependency ranges update with them.
 Do not tie the SDK's SemVer mechanically to the REST URL version.
 
-After reviewed code reaches `main`, `release.yml` runs the full gate and opens/updates a version PR
-using `npm run version-packages`. Review changelogs, versions and dependency lockfile. Merging that
-PR causes the same workflow to run `npm run release`: checks then `changeset publish`, using OIDC
-and `NPM_CONFIG_PROVENANCE=true`. Missing authorization makes publication fail visibly.
-The first manual release is not bypassed automatically.
+Prepare a maintainer-owned version PR with `npm run version-packages`. This command
+automatically applies Changesets' semantic versions and updates the lockfile.
+Review changelogs, versions and dependency ranges, run `npm run check`, and merge
+only after required CI passes. A merge to `main` (or manual dispatch on `main`)
+runs `npm run release`: the full gate followed by `changeset publish`, using OIDC
+and `NPM_CONFIG_PROVENANCE=true`. Already published versions are not republished.
+The workflow pushes the resulting package tags; it never creates or approves a PR.
+Missing authorization fails publication visibly. Leave `NPM_RELEASE_ENABLED`
+unset until both npm trusted-publisher configurations have been verified.
 
 `ci.yml` checks generation, build, typed consumer examples, unit/integration/contract tests and a
 real local tarball installation on Node 22/24/26. `test-pack.mjs` leaves validated tarballs but removes
@@ -82,8 +85,12 @@ change therefore cannot silently leave a checked-in client contract stale.
 
 In the public repository, `sync-api.yml` runs daily at 06:17 UTC or on manual dispatch. It fetches
 only the public `/api/v1/openapi.json`, rejects authentication/external `$ref` surprises, regenerates
-types and the operation map, runs the full gate, and opens/updates a reviewed PR with a Changeset.
-It never auto-merges.
+types and the operation map, and runs the full gate. An unchanged contract passes.
+A changed contract uploads `public-api-contract.patch` as the `public-api-contract`
+workflow artifact and fails explicitly to require maintainer review. Download it,
+apply it on a fresh branch with `git apply --index public-api-contract.patch`,
+review the generated Changeset, run the checks and open a normal PR.
+It never commits, opens a PR, auto-merges or publishes.
 
 `contract-change.mjs` classifies a removed/renamed operation or **any semantic change in an existing
 operation or a reachable schema** as major (deliberately conservative, including some safe additions);
@@ -92,17 +99,16 @@ Tests guard referenced-type changes and removals. Maintainers may reduce an over
 after reviewing the diff, but must never approve a breaking change as patch/minor.
 Generator or runtime changes still require a human-authored Changeset.
 
-The scheduled PR uses the built-in `GITHUB_TOKEN`; GitHub does not automatically trigger other
-workflows on that bot's commits. The sync job itself runs all required checks. If branch protection
-requires PR CI status on that generated commit, explicitly run CI with an approved repository App
-token or manually push a reviewed commit; do not silently bypass branch protection.
+The synchronization job needs only `contents: read`. The maintainer's normal PR
+triggers required CI without changing organization policy or bypassing branch protection.
 
 ## Commands
 
 - `npm run generate` / `generate:check`: generate or verify OpenAPI-derived types and operation map.
 - `npm run sync:api`: prepare a public-contract update and Changeset; no commit or publication.
 - `npm run build`, `typecheck`, `test`, `test:pack`, `check`: the release gate.
-- `npm run test:live`: optional five-request schema smoke against the real public API.
+- `npm run test:live`: five REST schema checks plus three anonymous REST/MCP journeys
+  (municipal comparison, historical series and interactive screening). Host rendering is separate.
 - `npm run changeset`, `version-packages`, `release`: reviewed SemVer/version/publication lifecycle.
 
 No website deployment is performed by this repository.

@@ -4,9 +4,9 @@ Official command-line client for [eVoost Data](https://data.evoost.ai/en/develop
 Executable: `evoost-data`. Node >=22.18. No authentication or config file. No interactive prompts.
 It uses `@evoost-ai/data-sdk`, not a second HTTP implementation.
 
-**Release status:** prepared for first publication, not yet advertised as available on npm.
-Use the validated source/tarballs first; after publication:
+Install from [npm](https://www.npmjs.com/package/@evoost-ai/data-cli):
 `npm install -g @evoost-ai/data-cli`.
+Or run without a global installation: `npx @evoost-ai/data-cli countries`.
 
 ```sh
 evoost-data countries

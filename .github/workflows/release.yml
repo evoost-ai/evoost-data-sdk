@@ -8,7 +8,6 @@ concurrency:
   cancel-in-progress: false
 permissions:
   contents: write
-  pull-requests: write
   id-token: write
 jobs:
   release:
@@ -23,13 +22,13 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
-      - run: npm run check
-      - uses: changesets/action@v1
-        with:
-          version: npm run version-packages
-          publish: npm run release
-          title: "chore: release SDK and CLI"
-          commit: "chore: release SDK and CLI"
+      - name: Configure annotated release tags
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Verify and publish reviewed versions
+        run: npm run release
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_CONFIG_PROVENANCE: "true"
+      - name: Push published version tags
+        run: git push origin --tags
