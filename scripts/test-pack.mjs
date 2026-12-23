@@ -14,19 +14,19 @@ await rm(install, { recursive: true, force: true });
 await mkdir(install);
 let api;
 try {
-  const packs = [];
-  for (const pkg of ["sdk", "cli"]) {
+  // Changesets publishes concurrently; pack the verified build without racing prepack rebuilds.
+  const packs = await Promise.all(["sdk", "cli"].map(async (pkg) => {
     const { stdout } = await exec(
       "npm",
-      ["pack", `--workspace=@evoost-ai/data-${pkg}`, "--json", "--pack-destination", artifacts],
+      ["--ignore-scripts", "exec", "--", "npm", "pack", `--workspace=@evoost-ai/data-${pkg}`, "--json", "--pack-destination", artifacts],
       { cwd: root },
     );
     const [{ filename, files }] = JSON.parse(stdout);
     assert.ok(files.some((file) => file.path === "LICENSE"));
     assert.ok(files.some((file) => file.path === "README.md"));
     assert.ok(!files.some((file) => /catalog|node_modules|\.env|data\/|test/.test(file.path)));
-    packs.push(resolve(artifacts, filename));
-  }
+    return resolve(artifacts, filename);
+  }));
   await writeFile(
     resolve(install, "package.json"),
     JSON.stringify({ private: true, type: "module" }),
