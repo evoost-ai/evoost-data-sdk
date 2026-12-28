@@ -802,7 +802,7 @@ export interface components {
         Dataset: components["schemas"]["__object"];
         QueryResult: {
             dataset: components["schemas"]["Provenance"];
-            columns: components["schemas"]["Pick<Column,\"name\"|\"type\"|\"unit\"|\"label\">"][];
+            columns: components["schemas"]["Pick_Column_name_type_unit_label"][];
             total: number;
             offset: number;
             returned: number;
@@ -829,7 +829,7 @@ export interface components {
             checked: components["schemas"]["Localized"];
             revision: components["schemas"]["DataRevision"];
         };
-        "Pick<Column,\"name\"|\"type\"|\"unit\"|\"label\">": {
+        Pick_Column_name_type_unit_label: {
             name: string;
             type: components["schemas"]["ColumnType"];
             unit?: string;
@@ -916,11 +916,11 @@ export interface components {
                 url: string;
             };
         };
-        Finding: components["schemas"]["Omit<FindingSummary,\"slug\">"] & {
+        Finding: components["schemas"]["Omit_FindingSummary_slug"] & {
             slug: string;
             page: string;
         };
-        "Omit<FindingSummary,\"slug\">": {
+        Omit_FindingSummary_slug: {
             countries: string[];
             title: {
                 es: string;
@@ -992,7 +992,7 @@ export interface components {
         };
         Awaited: components["schemas"]["Array"];
         __object_1: {
-            selection: components["schemas"]["{dataset:string;measure:string;territories:string[];from?:string|undefined;to?:string|undefined;revision?:string|undefined;}"];
+            selection: components["schemas"]["Inline_43381dc3e9f8"];
             /** @enum {string} */
             kind: "projection" | "series";
             measure: components["schemas"]["Column"];
@@ -1030,7 +1030,7 @@ export interface components {
                 };
             };
         };
-        "{dataset:string;measure:string;territories:string[];from?:string|undefined;to?:string|undefined;revision?:string|undefined;}": {
+        Inline_43381dc3e9f8: {
             dataset: string;
             measure: string;
             territories: string[];
@@ -1152,7 +1152,7 @@ export interface components {
                     };
                 };
             };
-            geometry?: components["schemas"]["{width:number;height:number;regions:{territory:string;label:[number,number];d:string;}[];context?:{name:string;d:string;}[]|undefined;inset?:[number,number,number,number]|undefined;}"] | {
+            geometry?: components["schemas"]["Inline_851f227fdcbb"] | {
                 regions: components["schemas"]["MapRegion"][];
                 inset: [
                     number,
@@ -1208,11 +1208,11 @@ export interface components {
                 denominator: null | number;
             }[];
         };
-        "{width:number;height:number;regions:{territory:string;label:[number,number];d:string;}[];context?:{name:string;d:string;}[]|undefined;inset?:[number,number,number,number]|undefined;}": {
+        Inline_851f227fdcbb: {
             width: number;
             height: number;
-            regions: components["schemas"]["{territory:string;label:[number,number];d:string;}"][];
-            context?: components["schemas"]["{name:string;d:string;}"][];
+            regions: components["schemas"]["territory_string_label_number_number_d_string"][];
+            context?: components["schemas"]["name_string_d_string"][];
             inset?: [
                 number,
                 number,
@@ -1220,7 +1220,7 @@ export interface components {
                 number
             ];
         };
-        "{territory:string;label:[number,number];d:string;}": {
+        territory_string_label_number_number_d_string: {
             territory: string;
             label: [
                 number,
@@ -1228,7 +1228,7 @@ export interface components {
             ];
             d: string;
         };
-        "{name:string;d:string;}": {
+        name_string_d_string: {
             name: string;
             d: string;
         };
@@ -1333,7 +1333,7 @@ export interface components {
         };
         Awaited_2: components["schemas"]["__object_5"];
         __object_6: {
-            selection: components["schemas"]["{territories:string[];editions?:Record<string,string>|undefined;}"];
+            selection: components["schemas"]["Inline_bd8c1cecd69a"];
             territories: {
                 id: string;
                 name: string;
@@ -1396,7 +1396,7 @@ export interface components {
                 csv: string;
             };
         };
-        "{territories:string[];editions?:Record<string,string>|undefined;}": {
+        Inline_bd8c1cecd69a: {
             territories: string[];
             editions?: components["schemas"]["Record_2"];
         };
@@ -1546,7 +1546,7 @@ export interface components {
                     };
                 };
             };
-            selection: components["schemas"]["{territories:string[];editions?:Record<string,string>|undefined;}"];
+            selection: components["schemas"]["Inline_bd8c1cecd69a"];
             national: {
                 kind: string;
                 territory: string;
@@ -1794,7 +1794,7 @@ export interface components {
         ActivityMeasure: "homes_completed" | "homes_permitted" | "sales_new";
         ProvincialOutlook: components["schemas"]["__object_8"];
         __object_9: {
-            selection: components["schemas"]["{editions?:Record<string,string>|undefined;territories?:string[]|undefined;dataset?:string|undefined;period?:string|undefined;}"];
+            selection: components["schemas"]["Inline_6818f1fc30b1"];
             example: boolean;
             method: {
                 id: string;
@@ -1880,7 +1880,7 @@ export interface components {
                 series_csv: string;
             };
         };
-        "{editions?:Record<string,string>|undefined;territories?:string[]|undefined;dataset?:string|undefined;period?:string|undefined;}": {
+        Inline_6818f1fc30b1: {
             editions?: components["schemas"]["Record_2"];
             territories?: string[];
             dataset?: string;
@@ -3282,7 +3282,7 @@ export interface operations {
                 dataset: string;
                 /** @description Declared numeric measure */
                 measure: string;
-                /** @description 1–3 comma-separated distinct IDs, same country and level */
+                /** @description 1–3 comma-separated distinct IDs, same country and level; Eurostat EU-SILC datasets also accept multiple national totals */
                 territories: string;
                 /** @description Exact first period from the descriptor */
                 from?: string;
