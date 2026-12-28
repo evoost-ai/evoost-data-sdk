@@ -34,3 +34,19 @@ test("automated SemVer classification catches changed referenced types, operatio
   changedTitle.components.schemas.X.properties.title.type = "number";
   assert.equal(classifyContractChange(titled, changedTitle), "major");
 });
+
+test("renaming a schema, or percent-encoding its reference, is not a contract change", () => {
+  const renamed = structuredClone(original);
+  renamed.components.schemas = { "Pick<X,\"value\">": original.components.schemas.X };
+  renamed.paths["/x"].get.responses[200].content["application/json"].schema.$ref =
+    `#/components/schemas/${encodeURIComponent('Pick<X,"value">')}`;
+  assert.equal(classifyContractChange(original, renamed), "patch");
+  assert.equal(classifyContractChange(renamed, original), "patch");
+  const changed = structuredClone(renamed);
+  changed.components.schemas['Pick<X,"value">'] = { type: "object", properties: { value: { type: "string" } } };
+  assert.equal(classifyContractChange(renamed, changed), "major");
+  const missing = structuredClone(renamed);
+  missing.components.schemas = {};
+  assert.throws(() => classifyContractChange(missing, original), /Unresolved schema reference/);
+});
+

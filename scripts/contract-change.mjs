@@ -23,25 +23,40 @@ function canonical(value, propertyMap = false) {
       ]),
   );
 }
+function resolveReference(reference, document) {
+  if (!reference.startsWith("#/"))
+    throw new Error("Only self-contained public contract references are supported.");
+  const target = reference
+    .slice(2)
+    .split("/")
+    .reduce(
+      (node, key) =>
+        // A JSON Pointer in a URI fragment is percent-encoded (RFC 6901, section 6).
+        node?.[decodeURIComponent(key).replaceAll("~1", "/").replaceAll("~0", "~")],
+      document,
+    );
+  if (!target) throw new Error(`Unresolved schema reference: ${reference}`);
+  return target;
+}
+/** The wire shape of an operation. Schema names are not part of it: each reference becomes its order of appearance. */
 function operationContract(operation, document) {
-  const references = {};
+  const order = new Map();
+  const references = [];
   const visit = (value) => {
     if (!value || typeof value !== "object") return;
-    if (typeof value.$ref === "string" && !Object.hasOwn(references, value.$ref)) {
-      if (!value.$ref.startsWith("#/"))
-        throw new Error("Only self-contained public contract references are supported.");
-      const target = value.$ref
-        .slice(2)
-        .split("/")
-        .reduce((node, key) => node?.[key.replaceAll("~1", "/").replaceAll("~0", "~")], document);
-      if (!target) throw new Error(`Unresolved schema reference: ${value.$ref}`);
-      references[value.$ref] = target;
+    if (typeof value.$ref === "string" && !order.has(value.$ref)) {
+      order.set(value.$ref, order.size);
+      const target = canonical(resolveReference(value.$ref, document));
+      references.push(target);
       visit(target);
     }
     Object.values(value).forEach(visit);
   };
-  visit(operation);
-  return JSON.stringify(canonical({ operation, references }));
+  const shape = canonical(operation);
+  visit(shape);
+  return JSON.stringify({ operation: shape, references }, (key, value) =>
+    key === "$ref" && typeof value === "string" ? `#${order.get(value)}` : value,
+  );
 }
 
 /** Conservative: every changed existing wire contract is major until explicitly reviewed otherwise. */

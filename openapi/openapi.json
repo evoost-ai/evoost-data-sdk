@@ -2237,7 +2237,7 @@
             "name": "territories",
             "in": "query",
             "required": true,
-            "description": "1–3 comma-separated distinct IDs, same country and level",
+            "description": "1–3 comma-separated distinct IDs, same country and level; Eurostat EU-SILC datasets also accept multiple national totals",
             "schema": {
               "type": "string"
             }
@@ -4090,7 +4090,7 @@
           "columns": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Pick%3CColumn%2C%22name%22%7C%22type%22%7C%22unit%22%7C%22label%22%3E"
+              "$ref": "#/components/schemas/Pick_Column_name_type_unit_label"
             }
           },
           "total": {
@@ -4198,7 +4198,7 @@
           "version"
         ]
       },
-      "Pick<Column,\"name\"|\"type\"|\"unit\"|\"label\">": {
+      "Pick_Column_name_type_unit_label": {
         "type": "object",
         "properties": {
           "name": {
@@ -4515,7 +4515,7 @@
       "Finding": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/Omit%3CFindingSummary%2C%22slug%22%3E"
+            "$ref": "#/components/schemas/Omit_FindingSummary_slug"
           },
           {
             "type": "object",
@@ -4534,7 +4534,7 @@
           }
         ]
       },
-      "Omit<FindingSummary,\"slug\">": {
+      "Omit_FindingSummary_slug": {
         "type": "object",
         "properties": {
           "countries": {
@@ -4838,7 +4838,7 @@
         "type": "object",
         "properties": {
           "selection": {
-            "$ref": "#/components/schemas/%7Bdataset%3Astring%3Bmeasure%3Astring%3Bterritories%3Astring%5B%5D%3Bfrom%3F%3Astring%7Cundefined%3Bto%3F%3Astring%7Cundefined%3Brevision%3F%3Astring%7Cundefined%3B%7D"
+            "$ref": "#/components/schemas/Inline_43381dc3e9f8"
           },
           "kind": {
             "enum": [
@@ -4997,7 +4997,7 @@
           "territories"
         ]
       },
-      "{dataset:string;measure:string;territories:string[];from?:string|undefined;to?:string|undefined;revision?:string|undefined;}": {
+      "Inline_43381dc3e9f8": {
         "type": "object",
         "properties": {
           "dataset": {
@@ -5516,7 +5516,7 @@
           "geometry": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/%7Bwidth%3Anumber%3Bheight%3Anumber%3Bregions%3A%7Bterritory%3Astring%3Blabel%3A%5Bnumber%2Cnumber%5D%3Bd%3Astring%3B%7D%5B%5D%3Bcontext%3F%3A%7Bname%3Astring%3Bd%3Astring%3B%7D%5B%5D%7Cundefined%3Binset%3F%3A%5Bnumber%2Cnumber%2Cnumber%2Cnumber%5D%7Cundefined%3B%7D"
+                "$ref": "#/components/schemas/Inline_851f227fdcbb"
               },
               {
                 "type": "object",
@@ -5754,7 +5754,7 @@
           "source"
         ]
       },
-      "{width:number;height:number;regions:{territory:string;label:[number,number];d:string;}[];context?:{name:string;d:string;}[]|undefined;inset?:[number,number,number,number]|undefined;}": {
+      "Inline_851f227fdcbb": {
         "type": "object",
         "properties": {
           "width": {
@@ -5766,13 +5766,13 @@
           "regions": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/%7Bterritory%3Astring%3Blabel%3A%5Bnumber%2Cnumber%5D%3Bd%3Astring%3B%7D"
+              "$ref": "#/components/schemas/territory_string_label_number_number_d_string"
             }
           },
           "context": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/%7Bname%3Astring%3Bd%3Astring%3B%7D"
+              "$ref": "#/components/schemas/name_string_d_string"
             }
           },
           "inset": {
@@ -5801,7 +5801,7 @@
           "width"
         ]
       },
-      "{territory:string;label:[number,number];d:string;}": {
+      "territory_string_label_number_number_d_string": {
         "type": "object",
         "properties": {
           "territory": {
@@ -5830,7 +5830,7 @@
           "territory"
         ]
       },
-      "{name:string;d:string;}": {
+      "name_string_d_string": {
         "type": "object",
         "properties": {
           "name": {
@@ -6290,7 +6290,7 @@
         "type": "object",
         "properties": {
           "selection": {
-            "$ref": "#/components/schemas/%7Bterritories%3Astring%5B%5D%3Beditions%3F%3ARecord%3Cstring%2Cstring%3E%7Cundefined%3B%7D"
+            "$ref": "#/components/schemas/Inline_bd8c1cecd69a"
           },
           "territories": {
             "type": "array",
@@ -6566,7 +6566,7 @@
           "territories"
         ]
       },
-      "{territories:string[];editions?:Record<string,string>|undefined;}": {
+      "Inline_bd8c1cecd69a": {
         "type": "object",
         "properties": {
           "territories": {
@@ -7170,7 +7170,7 @@
             ]
           },
           "selection": {
-            "$ref": "#/components/schemas/%7Bterritories%3Astring%5B%5D%3Beditions%3F%3ARecord%3Cstring%2Cstring%3E%7Cundefined%3B%7D"
+            "$ref": "#/components/schemas/Inline_bd8c1cecd69a"
           },
           "national": {
             "type": "object",
@@ -8284,7 +8284,7 @@
         "type": "object",
         "properties": {
           "selection": {
-            "$ref": "#/components/schemas/%7Beditions%3F%3ARecord%3Cstring%2Cstring%3E%7Cundefined%3Bterritories%3F%3Astring%5B%5D%7Cundefined%3Bdataset%3F%3Astring%7Cundefined%3Bperiod%3F%3Astring%7Cundefined%3B%7D"
+            "$ref": "#/components/schemas/Inline_6818f1fc30b1"
           },
           "example": {
             "type": "boolean"
@@ -8696,7 +8696,7 @@
           "territories"
         ]
       },
-      "{editions?:Record<string,string>|undefined;territories?:string[]|undefined;dataset?:string|undefined;period?:string|undefined;}": {
+      "Inline_6818f1fc30b1": {
         "type": "object",
         "properties": {
           "editions": {
