@@ -30,10 +30,12 @@ function operationContract(operation, document) {
     if (typeof value.$ref === "string" && !Object.hasOwn(references, value.$ref)) {
       if (!value.$ref.startsWith("#/"))
         throw new Error("Only self-contained public contract references are supported.");
-      const target = value.$ref
-        .slice(2)
+      const target = decodeURIComponent(value.$ref.slice(2))
         .split("/")
-        .reduce((node, key) => node?.[key.replaceAll("~1", "/").replaceAll("~0", "~")], document);
+        .reduce((node, token) => {
+          const key = token.replaceAll("~1", "/").replaceAll("~0", "~");
+          return node != null && Object.hasOwn(node, key) ? node[key] : undefined;
+        }, document);
       if (!target) throw new Error(`Unresolved schema reference: ${value.$ref}`);
       references[value.$ref] = target;
       visit(target);

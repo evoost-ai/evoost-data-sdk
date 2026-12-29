@@ -106,8 +106,9 @@ It never commits, opens a PR, auto-merges or publishes.
 `contract-change.mjs` classifies a removed/renamed operation or **any semantic change in an existing
 operation or a reachable schema** as major (deliberately conservative, including some safe additions);
 new paths without changes to old contracts are minor; documentation-only changes are patch.
-Tests guard referenced-type changes and removals. Maintainers may reduce an over-conservative bump
-after reviewing the diff, but must never approve a breaking change as patch/minor.
+The comparison decodes percent-encoded `$ref` fragments before resolving JSON Pointers.
+Tests guard referenced-type changes and removals. Maintainers may reduce an over-conservative
+bump after reviewing the diff, but must never approve a breaking change as patch/minor.
 Generator or runtime changes still require a human-authored Changeset.
 
 The synchronization job needs only `contents: read`. The maintainer's normal PR
