@@ -34,3 +34,23 @@ test("automated SemVer classification catches changed referenced types, operatio
   changedTitle.components.schemas.X.properties.title.type = "number";
   assert.equal(classifyContractChange(titled, changedTitle), "major");
 });
+
+test("automated SemVer classification follows URI-encoded JSON Pointer references", () => {
+  const previous = structuredClone(original);
+  const name = "{label/a~b?:string[];}";
+  previous.components.schemas.X = {
+    allOf: [{ $ref: "#/components%2Fschemas/%7Blabel~1a~0b%3F%3Astring%5B%5D%3B%7D" }],
+  };
+  previous.components.schemas[name] = { type: "string" };
+
+  const next = structuredClone(previous);
+  next.components.schemas[name].description = "A clearer explanation.";
+  assert.equal(classifyContractChange(previous, next), "patch");
+  next.components.schemas[name].type = "number";
+  assert.equal(classifyContractChange(previous, next), "major");
+  delete next.components.schemas[name];
+  assert.throws(() => classifyContractChange(previous, next), /Unresolved schema reference:/);
+
+  previous.components.schemas.X.allOf[0].$ref = "#/components/schemas/%74oString";
+  assert.throws(() => classifyContractChange(previous, previous), /Unresolved schema reference:/);
+});
